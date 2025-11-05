@@ -261,26 +261,47 @@ public class MainContainer {
     public static void main(String[] args) {
         try {
             Runtime rt = Runtime.instance();
-            Profile profile = new ProfileImpl();
-            profile.setParameter(Profile.GUI, "true"); // Interface graphique JADE
 
+            // Configuration du profil
+            Profile profile = new ProfileImpl();
+            profile.setParameter(Profile.GUI, "true"); // Activer l'interface graphique JADE
+            profile.setParameter(Profile.LOCAL_HOST, "localhost"); // Adresse du host
+            profile.setParameter(Profile.LOCAL_PORT, "1100"); // Port différent de 1099 (souvent déjà pris)
+
+            // Création du Main Container
             ContainerController mainContainer = rt.createMainContainer(profile);
 
+            if (mainContainer == null) {
+                System.err.println("Erreur : le conteneur principal n’a pas pu être créé.");
+                return;
+            }
+
             // Création du Manager
-            AgentController manager = mainContainer.createNewAgent("Manager", "jade.ManagerAgent", null);
+            AgentController manager = mainContainer.createNewAgent(
+                    "Manager",
+                    "jade.ManagerAgent",
+                    null
+            );
             manager.start();
 
             // Création des livreurs
             for (int i = 1; i <= 3; i++) {
-                AgentController delivery = mainContainer.createNewAgent("Livreur" + i, "jade.DeliveryAgent", null);
+                AgentController delivery = mainContainer.createNewAgent(
+                        "Livreur" + i,
+                        "jade.DeliveryAgent",
+                        null
+                );
                 delivery.start();
             }
+
+            System.out.println("✅ Main Container et agents démarrés avec succès !");
 
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 }
+
 ```
 
 **📌 Rôle :** Lance la plateforme JADE et crée tous les agents.
